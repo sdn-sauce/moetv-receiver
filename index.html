@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moe TV</title>
+<style>
+/* Matches the approved receiver state in docs/mockups/tv/ (D-037). Self-contained: no fonts or images from outside. */
+html,body{height:100%;margin:0}
+body{background:#0B0E13;color:#E8ECF2;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center}
+h1{font-size:44px;font-weight:700;margin:0}
+p{font-size:24px;color:#A9B3C1;max-width:1000px;line-height:1.5;margin:0}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 32 32" width="160" height="160" role="img" aria-label="Moe TV logo"><title>Moe TV</title><circle cx="16" cy="16" r="15" fill="#F5A524"/><path fill="#12161D" d="M6.01 17.2V11.99H7.31V12.56H7.5Q7.64 12.3 7.95 12.1Q8.27 11.91 8.78 11.91Q9.34 11.91 9.67 12.12Q10.01 12.34 10.19 12.68H10.38Q10.56 12.35 10.88 12.13Q11.21 11.91 11.81 11.91Q12.29 11.91 12.68 12.11Q13.08 12.32 13.31 12.73Q13.55 13.15 13.55 13.78V17.2H12.23V13.87Q12.23 13.44 12 13.23Q11.78 13.01 11.39 13.01Q10.93 13.01 10.69 13.3Q10.44 13.59 10.44 14.12V17.2H9.12V13.87Q9.12 13.44 8.9 13.23Q8.68 13.01 8.28 13.01Q7.83 13.01 7.58 13.3Q7.33 13.59 7.33 14.12V17.2ZM17.45 17.35Q16.68 17.35 16.06 17.03Q15.44 16.72 15.08 16.12Q14.72 15.52 14.72 14.68V14.51Q14.72 13.67 15.08 13.07Q15.44 12.47 16.06 12.16Q16.68 11.84 17.45 11.84Q18.23 11.84 18.85 12.16Q19.47 12.47 19.83 13.07Q20.18 13.67 20.18 14.51V14.68Q20.18 15.52 19.83 16.12Q19.47 16.72 18.85 17.03Q18.23 17.35 17.45 17.35ZM17.45 16.17Q18.06 16.17 18.46 15.78Q18.86 15.38 18.86 14.65V14.54Q18.86 13.81 18.47 13.41Q18.07 13.02 17.45 13.02Q16.85 13.02 16.45 13.41Q16.05 13.81 16.05 14.54V14.65Q16.05 15.38 16.45 15.78Q16.85 16.17 17.45 16.17ZM23.78 17.35Q23 17.35 22.41 17.02Q21.81 16.69 21.48 16.08Q21.15 15.48 21.15 14.66V14.53Q21.15 13.71 21.48 13.11Q21.8 12.51 22.39 12.18Q22.98 11.84 23.75 11.84Q24.52 11.84 25.09 12.19Q25.65 12.53 25.97 13.13Q26.28 13.73 26.28 14.53V14.98H22.49Q22.52 15.52 22.89 15.86Q23.27 16.19 23.82 16.19Q24.37 16.19 24.64 15.95Q24.9 15.71 25.04 15.41L26.12 15.98Q25.97 16.25 25.69 16.58Q25.41 16.9 24.95 17.12Q24.49 17.35 23.78 17.35ZM22.5 14H24.94Q24.9 13.55 24.58 13.27Q24.26 13 23.74 13Q23.21 13 22.89 13.27Q22.58 13.55 22.5 14Z"/><rect x="10.5" y="19.5" width="11" height="6.5" rx="2" fill="#12161D"/><path fill="#F5A524" d="M13.97 24.6V21.47H12.87V20.82H15.79V21.47H14.69V24.6ZM16.98 24.6 16.02 20.82H16.75L17.55 24.14H17.63L18.42 20.82H19.16L18.2 24.6Z"/></svg>
+<h1>This TV needs the Moe TV app</h1>
+<p>Moe TV plays on Google TV with the Moe TV app installed. Cast to a TV that has it, or use the TV code from the Moe TV app.</p>
+<script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+<script>
+// Start the Cast Web Receiver framework and play nothing: every request that can carry a video (load, preload,
+// queue and entity loads) is refused without being read, and the player libraries are not loaded, so nothing
+// Moe TV sends is ever fetched, shown, logged, kept or passed on (D-034).
+// If the framework did not load (or this is a desktop browser) the text above still says what to do.
+try {
+  var ctx = cast.framework.CastReceiverContext.getInstance();
+  var pm = ctx.getPlayerManager(), T = cast.framework.messages.MessageType;
+  ["LOAD", "PRELOAD", "PRECACHE", "QUEUE_LOAD", "QUEUE_INSERT", "QUEUE_UPDATE", "LOAD_BY_ENTITY"].forEach(function (t) {
+    try { if (T[t]) pm.setMessageInterceptor(T[t], function () { return null; }); } catch (e) { /* next type */ }
+  });
+  var o = new cast.framework.CastReceiverOptions();
+  o.skipPlayersLoad = true;
+  o.disableIdleTimeout = true;
+  ctx.start(o);
+} catch (e) { /* nothing to start here */ }
+</script>
+</body>
+</html>
